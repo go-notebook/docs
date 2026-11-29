@@ -506,7 +506,7 @@ output the cell wrote before it; the cells that read it do not run, and the
 kernel keeps what it had.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;The image.&lt;/strong&gt; The kernel boots from go-embedded-julia&amp;rsquo;s prebuilt Base image,
 which is not part of the module. The first Julia cell a worker runs fetches the
-image of release v0.27.0 (25,743,549 bytes, 7.5 MB gzipped) and loads it only if its SHA-256 is the one go-notebook
+image of release v0.27.0 (25,743,549 bytes, 7.8 MB gzipped) and loads it only if its SHA-256 is the one go-notebook
 pins (&lt;code&gt;7df48f40be188d010e47438654d09570997903834ec851ef4884c14afdc2144b&lt;/code&gt;); the verified file is kept in your user cache directory
 (&lt;code&gt;go-embedded-julia/images&lt;/code&gt;) and checked again each time. The fetch is bounded
 to five minutes and tried once. The cold start is about a second. On a machine
@@ -703,7 +703,7 @@ runs Julia cells (playground v0.26.0: go-embedded-julia v0.27.0) compiled to Web
 external &lt;code&gt;julia&lt;/code&gt;. It is the heaviest runtime the page has, so it is &lt;strong&gt;loaded on
 first use&lt;/strong&gt;: a Julia cell&amp;rsquo;s badge reads &lt;em&gt;Julia · loads when run (~28 MB)&lt;/em&gt;, and
 Run downloads a third core (20 MB gzipped, the second core plus the interpreter)
-and the Base image (7.5 MB gzipped, checked against its pinned SHA-256 before it
+and the Base image (7.8 MB gzipped, checked against its pinned SHA-256 before it
 is decoded), then boots the kernel: about &lt;strong&gt;28 MB and about 20 s&lt;/strong&gt; the first
 time, shown on the cell as it loads, then cached by the browser. Opening a
 notebook, and running the cells above its first Julia cell, download nothing for
