@@ -6,10 +6,10 @@ tags: [cells, julia]
 ---
 
 A ` ```julia ` block is a Julia cell (parsed since go-notebook v0.6.0, **run**
-in go-notebook v0.18.0; on go-embedded-julia v0.25.0 since v0.24.0).
+in go-notebook v0.18.0; on go-embedded-julia v0.26.0 since v0.25.0).
 [go-embedded-julia](https://github.com/go-embedded-julia/julia) is the
 pure-Go Julia these cells run on: its parser for the names and the syntax
-errors, its interpreter (v0.25.0) for the running. No external `julia` is
+errors, its interpreter (v0.26.0) for the running. No external `julia` is
 started.
 
 ## Running
@@ -49,8 +49,8 @@ kernel keeps what it had.
 
 **The image.** The kernel boots from go-embedded-julia's prebuilt Base image,
 which is not part of the module. The first Julia cell a worker runs fetches the
-image of release v0.25.0 (25,695,765 bytes) and loads it only if its SHA-256 is the one go-notebook
-pins (`a1460281911fa0bc0ec8c9b42180f698998cea9b41e51a4c95237b6c75c007db`); the verified file is kept in your user cache directory
+image of release v0.26.0 (25,743,540 bytes, 7.8 MB gzipped) and loads it only if its SHA-256 is the one go-notebook
+pins (`20c364d840d0112624ba0a76d934ee12bb01578dafee894054e17d4a847ee231`); the verified file is kept in your user cache directory
 (`go-embedded-julia/images`) and checked again each time. The fetch is bounded
 to five minutes and tried once. The cold start is about a second. On a machine
 that is offline and has no cached image every Julia cell of the run fails at
@@ -97,13 +97,23 @@ x = A \ b
 ```
 ````
 
-**Known limitations** (go-embedded-julia v0.25.0):
+**Since go-notebook v0.25.0** (go-embedded-julia v0.26.0), a `@generated`
+function runs, and `sha1`, `sha256` and `sha512` give the standard digests:
+`bytes2hex(sha256("abc"))` is
+`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`, as FIPS
+180-4 says. Both hold within the default limits, in `jcells`'s
+`TestGeneratedFunctionsAndSHADigestsWork`, and in the playground (v0.25.0) in
+`engine`'s `TestJuliaGeneratedAndSHA256RunInTheLimits` and a notebook of
+`web/test/page.mjs` run in Chromium.
+
+**Known limitations** (go-embedded-julia v0.26.0):
 
 - `inv`, `qr`, `eigen`, `svd`, triangular solves such as
   `UpperTriangular(A) \ B`, and complex matrices are refused for now
   ([#67](https://github.com/go-embedded-julia/julia/issues/67)).
-- Seeded random streams and SHA hashes still differ from julia's
-  ([#126](https://github.com/go-embedded-julia/julia/issues/126)).
+- Seeded random generators now differ by seed, but their streams are not
+  julia's yet, and `rand(m, n)` still fails
+  ([#120](https://github.com/go-embedded-julia/julia/issues/120)).
 
 - A process loads one image release
   ([#49](https://github.com/go-embedded-julia/julia/issues/49)).
@@ -179,11 +189,11 @@ go-rouge's `julia` lexer.
 ## In the browser
 
 Since playground v0.18.0 the [playground](https://go-notebook.github.io/playground/)
-runs Julia cells (playground v0.24.0: go-embedded-julia v0.25.0) compiled to WebAssembly, with no
+runs Julia cells (playground v0.25.0: go-embedded-julia v0.26.0) compiled to WebAssembly, with no
 external `julia`. It is the heaviest runtime the page has, so it is **loaded on
 first use**: a Julia cell's badge reads *Julia · loads when run (~28 MB)*, and
 Run downloads a third core (20 MB gzipped, the second core plus the interpreter)
-and the Base image (7.5 MB gzipped, checked against its pinned SHA-256 before it
+and the Base image (7.8 MB gzipped, checked against its pinned SHA-256 before it
 is decoded), then boots the kernel: about **28 MB and about 20 s** the first
 time, shown on the cell as it loads, then cached by the browser. Opening a
 notebook, and running the cells above its first Julia cell, download nothing for
