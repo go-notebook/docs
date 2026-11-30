@@ -1,9 +1,9 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>go-notebook – Julia</title><link>https://go-notebook.github.io/docs/main/tags/julia/</link><description>Recent content in Julia on go-notebook</description><generator>Hugo -- gohugo.io</generator><language>en</language><atom:link href="https://go-notebook.github.io/docs/main/tags/julia/index.xml" rel="self" type="application/rss+xml"/><item><title>Julia cells</title><link>https://go-notebook.github.io/docs/main/julia/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-notebook.github.io/docs/main/julia/</guid><description>
 &lt;p&gt;A &lt;code&gt;```julia&lt;/code&gt; block is a Julia cell (parsed since go-notebook v0.6.0, &lt;strong&gt;run&lt;/strong&gt;
-in go-notebook v0.18.0; on go-embedded-julia v0.27.0 since v0.26.0).
+in go-notebook v0.18.0; on go-embedded-julia v0.28.0 since v0.27.0).
 &lt;a href="https://github.com/go-embedded-julia/julia" target="_blank" rel="noopener"&gt;go-embedded-julia&lt;/a&gt; is the
 pure-Go Julia these cells run on: its parser for the names and the syntax
-errors, its interpreter (v0.27.0) for the running. No external &lt;code&gt;julia&lt;/code&gt; is
+errors, its interpreter (v0.28.0) for the running. No external &lt;code&gt;julia&lt;/code&gt; is
 started.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="running"&gt;Running&lt;span class="hx:absolute hx:-mt-20" id="running"&gt;&lt;/span&gt;
 &lt;a href="#running" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The cells of a notebook share one Julia kernel, in the worker. A global, a
@@ -57,8 +57,8 @@ output the cell wrote before it; the cells that read it do not run, and the
 kernel keeps what it had.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;The image.&lt;/strong&gt; The kernel boots from go-embedded-julia&amp;rsquo;s prebuilt Base image,
 which is not part of the module. The first Julia cell a worker runs fetches the
-image of release v0.27.0 (25,743,549 bytes, 7.8 MB gzipped) and loads it only if its SHA-256 is the one go-notebook
-pins (&lt;code&gt;7df48f40be188d010e47438654d09570997903834ec851ef4884c14afdc2144b&lt;/code&gt;); the verified file is kept in your user cache directory
+image of release v0.28.0 (25,819,568 bytes, 7.8 MB gzipped) and loads it only if its SHA-256 is the one go-notebook
+pins (&lt;code&gt;ed35622426338902f3fd5bf512a5cec97b3c8531b66e52621c094dc13d0d042d&lt;/code&gt;); the verified file is kept in your user cache directory
 (&lt;code&gt;go-embedded-julia/images&lt;/code&gt;) and checked again each time. The fetch is bounded
 to five minutes and tried once. The cold start is about a second. On a machine
 that is offline and has no cached image every Julia cell of the run fails at
@@ -123,7 +123,17 @@ same machine: &lt;code&gt;go test ./jcells&lt;/code&gt; peaks at 2.27 GB residen
 and the playground&amp;rsquo;s native &lt;code&gt;engine&lt;/code&gt; tests at 1.95 GB instead of 3.90 GB. In
 go-embedded-julia itself, the heap after two load and close cycles falls from
 233 to 401 MB to 31 to 33 MB. A notebook with one kernel is unchanged.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Known limitations&lt;/strong&gt; (go-embedded-julia v0.27.0):&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Since go-notebook v0.27.0&lt;/strong&gt; (go-embedded-julia v0.28.0), the memory of an
+&lt;code&gt;Int64&lt;/code&gt;, &lt;code&gt;Int32&lt;/code&gt; or &lt;code&gt;Float32&lt;/code&gt; array is held as a typed Go slice, Float32 BLAS
+and the LAPACK pivot vector run in place, and &lt;code&gt;Kernel.Get&lt;/code&gt; and &lt;code&gt;Set&lt;/code&gt; of a
+&lt;code&gt;[]int64&lt;/code&gt; or a &lt;code&gt;Matrix{Int64}&lt;/code&gt; no longer box each element. The image format
+changed, so the image is the v0.28.0 one. Measured with &lt;code&gt;/usr/bin/time -l&lt;/code&gt;, one
+run on a loaded machine: &lt;code&gt;go test ./jcells&lt;/code&gt; peaks at 1.46 GB resident instead of
+2.27 GB; the playground&amp;rsquo;s native &lt;code&gt;engine&lt;/code&gt; tests, which do not stress integer
+memory, stay at about 2 GB (2.05 GB against 1.95 GB, within the noise of one
+run). In go-embedded-julia, &lt;code&gt;dgetrf&lt;/code&gt; on a 1024 by 1024 matrix makes 8
+allocations above the direct call, where it made 788.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Known limitations&lt;/strong&gt; (go-embedded-julia v0.28.0):&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;
 &lt;p&gt;&lt;code&gt;inv&lt;/code&gt;, &lt;code&gt;qr&lt;/code&gt;, &lt;code&gt;eigen&lt;/code&gt;, &lt;code&gt;svd&lt;/code&gt;, triangular solves such as
@@ -250,7 +260,7 @@ hold up to twice its limit: its inputs plus its own allocations.&lt;/li&gt;
 go-rouge&amp;rsquo;s &lt;code&gt;julia&lt;/code&gt; lexer.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="in-the-browser"&gt;In the browser&lt;span class="hx:absolute hx:-mt-20" id="in-the-browser"&gt;&lt;/span&gt;
 &lt;a href="#in-the-browser" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Since playground v0.18.0 the &lt;a href="https://go-notebook.github.io/playground/" target="_blank" rel="noopener"&gt;playground&lt;/a&gt;
-runs Julia cells (playground v0.26.0: go-embedded-julia v0.27.0) compiled to WebAssembly, with no
+runs Julia cells (playground v0.27.0: go-embedded-julia v0.28.0) compiled to WebAssembly, with no
 external &lt;code&gt;julia&lt;/code&gt;. It is the heaviest runtime the page has, so it is &lt;strong&gt;loaded on
 first use&lt;/strong&gt;: a Julia cell&amp;rsquo;s badge reads &lt;em&gt;Julia · loads when run (~28 MB)&lt;/em&gt;, and
 Run downloads a third core (20 MB gzipped, the second core plus the interpreter)
