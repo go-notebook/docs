@@ -6,10 +6,10 @@ tags: [cells, julia]
 ---
 
 A ` ```julia ` block is a Julia cell (parsed since go-notebook v0.6.0, **run**
-in go-notebook v0.18.0; on go-embedded-julia v0.28.0 since v0.27.0).
+in go-notebook v0.18.0; on go-embedded-julia v0.29.0 since v0.27.1).
 [go-embedded-julia](https://github.com/go-embedded-julia/julia) is the
 pure-Go Julia these cells run on: its parser for the names and the syntax
-errors, its interpreter (v0.28.0) for the running. No external `julia` is
+errors, its interpreter (v0.29.0) for the running. No external `julia` is
 started.
 
 ## Running
@@ -49,8 +49,8 @@ kernel keeps what it had.
 
 **The image.** The kernel boots from go-embedded-julia's prebuilt Base image,
 which is not part of the module. The first Julia cell a worker runs fetches the
-image of release v0.28.0 (25,819,568 bytes, 7.8 MB gzipped) and loads it only if its SHA-256 is the one go-notebook
-pins (`ed35622426338902f3fd5bf512a5cec97b3c8531b66e52621c094dc13d0d042d`); the verified file is kept in your user cache directory
+image of release v0.29.0 (25,819,568 bytes, 7.8 MB gzipped) and loads it only if its SHA-256 is the one go-notebook
+pins (`6f1aaf837f279eca58436ac1a3fdd59f64d3f7212dcb0b8361a0b33b6ef4cdd5`); the verified file is kept in your user cache directory
 (`go-embedded-julia/images`) and checked again each time. The fetch is bounded
 to five minutes and tried once. The cold start is about a second. On a machine
 that is offline and has no cached image every Julia cell of the run fails at
@@ -125,7 +125,12 @@ memory, stay at about 2 GB (2.05 GB against 1.95 GB, within the noise of one
 run). In go-embedded-julia, `dgetrf` on a 1024 by 1024 matrix makes 8
 allocations above the direct call, where it made 788.
 
-**Known limitations** (go-embedded-julia v0.28.0):
+**Since go-notebook v0.27.1** (go-embedded-julia v0.29.0), `uppercase` and
+`lowercase` handle non-ASCII strings natively. The image is the v0.29.0 one;
+the `jcells` suite still peaks at about 1.5 GB resident (one run at a 1-minute
+load of about 50, within the noise of the v0.28.0 figure).
+
+**Known limitations** (go-embedded-julia v0.29.0):
 
 - `inv`, `qr`, `eigen`, `svd`, triangular solves such as
   `UpperTriangular(A) \ B`, and complex matrices are refused for now
@@ -208,7 +213,7 @@ go-rouge's `julia` lexer.
 ## In the browser
 
 Since playground v0.18.0 the [playground](https://go-notebook.github.io/playground/)
-runs Julia cells (playground v0.27.0: go-embedded-julia v0.28.0) compiled to WebAssembly, with no
+runs Julia cells (playground v0.27.1: go-embedded-julia v0.29.0) compiled to WebAssembly, with no
 external `julia`. It is the heaviest runtime the page has, so it is **loaded on
 first use**: a Julia cell's badge reads *Julia · loads when run (~28 MB)*, and
 Run downloads a third core (20 MB gzipped, the second core plus the interpreter)
