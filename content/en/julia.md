@@ -126,7 +126,7 @@ run). In go-embedded-julia, `dgetrf` on a 1024 by 1024 matrix makes 8
 allocations above the direct call, where it made 788.
 
 **Since go-notebook v0.27.1** (go-embedded-julia v0.29.0), `uppercase` and
-`lowercase` of a `String` are fast. They already gave the right result for
+`lowercase` of a `String` or `SubString{String}` are fast. They already gave the right result for
 non-ASCII text, but the interpreter ran Base's Julia code at about 600 calls
 per character. They now run as Go code over utf8proc's case tables. On a
 66 000-character string, each went from about 20 s (22.8 s and 19.7 s) to under
