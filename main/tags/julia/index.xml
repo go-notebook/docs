@@ -134,7 +134,14 @@ memory, stay at about 2 GB (2.05 GB against 1.95 GB, within the noise of one
 run). In go-embedded-julia, &lt;code&gt;dgetrf&lt;/code&gt; on a 1024 by 1024 matrix makes 8
 allocations above the direct call, where it made 788.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Since go-notebook v0.27.1&lt;/strong&gt; (go-embedded-julia v0.29.0), &lt;code&gt;uppercase&lt;/code&gt; and
-&lt;code&gt;lowercase&lt;/code&gt; handle non-ASCII strings natively. The image is the v0.29.0 one;
+&lt;code&gt;lowercase&lt;/code&gt; of a &lt;code&gt;String&lt;/code&gt; or &lt;code&gt;SubString{String}&lt;/code&gt; are fast. They already gave the right result for
+non-ASCII text, but the interpreter ran Base&amp;rsquo;s Julia code at about 600 calls
+per character. They now run as Go code over utf8proc&amp;rsquo;s case tables. On a
+66 000-character string, each went from about 20 s (22.8 s and 19.7 s) to under
+1 ms (0.80 ms and 0.98 ms); julia 1.12.6 takes about 0.2 ms
+(&lt;a href="https://github.com/go-embedded-julia/julia/pull/137" target="_blank" rel="noopener"&gt;julia#137&lt;/a&gt;, measured at
+a 1-minute load of 27 to 40, so the times are upper bounds). Malformed UTF-8
+and other argument types still run the Julia code. The image is the v0.29.0 one;
 the &lt;code&gt;jcells&lt;/code&gt; suite still peaks at about 1.5 GB resident (one run at a 1-minute
 load of about 50, within the noise of the v0.28.0 figure).&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Known limitations&lt;/strong&gt; (go-embedded-julia v0.29.0):&lt;/p&gt;
