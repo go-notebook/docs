@@ -126,7 +126,14 @@ run). In go-embedded-julia, `dgetrf` on a 1024 by 1024 matrix makes 8
 allocations above the direct call, where it made 788.
 
 **Since go-notebook v0.27.1** (go-embedded-julia v0.29.0), `uppercase` and
-`lowercase` handle non-ASCII strings natively. The image is the v0.29.0 one;
+`lowercase` of a `String` are fast. They already gave the right result for
+non-ASCII text, but the interpreter ran Base's Julia code at about 600 calls
+per character. They now run as Go code over utf8proc's case tables. On a
+66 000-character string, each went from about 20 s (22.8 s and 19.7 s) to under
+1 ms (0.80 ms and 0.98 ms); julia 1.12.6 takes about 0.2 ms
+([julia#137](https://github.com/go-embedded-julia/julia/pull/137), measured at
+a 1-minute load of 27 to 40, so the times are upper bounds). Malformed UTF-8
+and other argument types still run the Julia code. The image is the v0.29.0 one;
 the `jcells` suite still peaks at about 1.5 GB resident (one run at a 1-minute
 load of about 50, within the noise of the v0.28.0 figure).
 
